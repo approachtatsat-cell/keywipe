@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "KeyWipe",
+  "version": "1.0.0",
+  "description": "Locks the keyboard for 2 minutes so you can wipe it clean.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAspwG5KQIy4hIZ9R7n/w0g4g6A1xZPcr3g7++M/DvzfTL4zi01pzD0II9dsDNpdGbdAJIidLwsnzzY9LoF8teHxs7JkMxotLT5ceWM0OKKI+Aw+ApA84XpCfTP28BdzTSd279so3uwXU2tAt7Fx725QIXoNwmZ9kLSDQEndUEaKtzMv5vp44pBN1cyIA1jAfKrxAgXByX79ID6BRfoIiGZVZ6KfnokDHNX3Q39L6/PrU+AGmAzfMCcD16Egg7oN4oumRbsnSDQHB4YXEglH8za5AXKDbYWPk4JB+f5O/uzQ+OCybyWiu4u3ewyBPqubevWndNqgNUd3+F3T5KJlnKUwIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "KeyWipe: lock keyboard for 2 minutes",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

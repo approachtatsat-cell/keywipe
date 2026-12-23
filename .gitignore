@@ -1,0 +1,8 @@
+# Private key that fixes the extension ID. Never commit it.
+*.pem
+# Written by the script at run time
+keywipe-host.bat
+keywipe-host.json
+# Build output
+*.exe
+dist/

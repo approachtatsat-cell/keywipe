@@ -1,0 +1,56 @@
+name: Build release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to create, like v1.0.1"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get AutoHotkey v2 and Ahk2Exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force tools | Out-Null
+          gh release download --repo AutoHotkey/AutoHotkey --pattern "AutoHotkey_2*.zip" --dir tools
+          gh release download --repo AutoHotkey/Ahk2Exe --pattern "Ahk2Exe*.zip" --dir tools
+          Get-ChildItem tools\*.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath tools\ahk -Force }
+          Get-ChildItem -Recurse tools\ahk -Include Ahk2Exe.exe,AutoHotkey64.exe | Select-Object FullName
+
+      - name: Compile KeyWipe.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $ahk2exe = (Get-ChildItem -Recurse tools\ahk -Filter Ahk2Exe.exe | Select-Object -First 1).FullName
+          $base = (Get-ChildItem -Recurse tools\ahk -Filter AutoHotkey64.exe | Select-Object -First 1).FullName
+          $p = Start-Process -FilePath $ahk2exe -ArgumentList @('/in', 'script\KeyWipe.ahk', '/out', 'dist\KeyWipe.exe', '/base', "`"$base`"", '/silent', 'verbose') -Wait -PassThru -NoNewWindow
+          if (-not (Test-Path dist\KeyWipe.exe)) { throw "Ahk2Exe did not produce KeyWipe.exe (exit $($p.ExitCode))" }
+          Get-Item dist\KeyWipe.exe | Select-Object Name, Length
+
+      - name: Zip the extension
+        shell: pwsh
+        run: Compress-Archive -Path extension\* -DestinationPath dist\keywipe-extension.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keywipe
+          path: dist/*
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+        run: gh release create "$env:TAG" dist\KeyWipe.exe dist\keywipe-extension.zip --target "${{ github.sha }}" --title "KeyWipe $env:TAG" --notes "KeyWipe.exe runs KeyWipe without AutoHotkey installed. keywipe-extension.zip is the Chrome button. Setup steps are in the README."
